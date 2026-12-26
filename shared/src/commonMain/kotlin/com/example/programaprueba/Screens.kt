@@ -34,6 +34,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/** Subir con cada avance: permite comprobar qué versión se está probando. */
+const val APP_VERSION = "0.4"
+
 @Composable
 fun HomeScreen(
     palette: Palette,
@@ -54,6 +57,8 @@ fun HomeScreen(
             Divider()
         }
         HomeRow("Mezcla", mixSummary, onMix)
+        Divider()
+        Label("Versión $APP_VERSION", Modifier.padding(top = 14.dp), size = 16.sp, color = LocalTones.current.muted)
     }
 }
 

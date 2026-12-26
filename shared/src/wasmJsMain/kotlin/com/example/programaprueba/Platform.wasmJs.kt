@@ -9,17 +9,14 @@ private fun jsNow(): Double = js("performance.now()")
 private fun jsLoad(key: String): String? = js("{ try { return localStorage.getItem(key); } catch (e) { return null; } }")
 private fun jsSave(key: String, value: String): Unit = js("{ try { localStorage.setItem(key, value); } catch (e) {} }")
 
-private fun jsPrime(): Unit = js(
-    """{
-        if (!window.timerAudio) window.timerAudio = new AudioContext();
-        window.timerAudio.resume();
-    }"""
-)
+/** Definida en index.html, que también la llama en cada toque. */
+private fun jsPrime(): Unit = js("{ window.timerPrime(); }")
 
 private fun jsBeep(frequency: Int, ms: Int): Unit = js(
     """{
         const ctx = window.timerAudio;
         if (!ctx) return;
+        if (ctx.state !== 'running') ctx.resume().catch(() => {});
         const osc = ctx.createOscillator(), gain = ctx.createGain();
         const start = ctx.currentTime, end = start + ms / 1000;
         osc.frequency.value = frequency;

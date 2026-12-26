@@ -29,6 +29,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x gradlew
       - run: ./gradlew :shared:testAndroidHostTest :shared:wasmJsBrowserDistribution
+      # Evita que el navegador use un timer.js antiguo guardado en caché.
+      - run: sed -i "s/timer\.js/timer.js?v=${GITHUB_SHA::8}/" shared/build/dist/wasmJs/productionExecutable/index.html
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

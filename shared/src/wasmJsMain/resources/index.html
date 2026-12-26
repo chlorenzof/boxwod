@@ -13,6 +13,18 @@
 <body>
     <div id="loading">Cargando…</div>
     <div id="app"></div>
+    <script>
+        // Los móviles solo permiten sonido si se activa dentro de un toque real en la página.
+        window.timerPrime = () => {
+            // En iPhone: suena aunque esté puesto el modo silencio.
+            if (navigator.audioSession) navigator.audioSession.type = "playback";
+            if (!window.timerAudio) window.timerAudio = new (window.AudioContext || window.webkitAudioContext)();
+            if (window.timerAudio.state !== "running") window.timerAudio.resume().catch(() => {});
+        };
+        for (const type of ["pointerup", "touchend", "click", "keydown"]) {
+            window.addEventListener(type, window.timerPrime, { capture: true, passive: true });
+        }
+    </script>
     <script src="timer.js"></script>
 </body>
 </html>
