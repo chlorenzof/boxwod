@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>WOD Timer</title>
+    <style>
+        html, body, #app { margin: 0; width: 100%; height: 100dvh; overflow: hidden; }
+        html { background: #0e1013; }
+        #loading { position: fixed; inset: 0; display: grid; place-items: center; color: #f4f5f2; font: 500 18px system-ui, sans-serif; z-index: -1; }
+    </style>
+</head>
+<body>
+    <div id="loading">Cargando…</div>
+    <div id="app"></div>
+    <script src="timer.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+package com.example.programaprueba
+
+import androidx.compose.runtime.Composable
+
+/** Reloj monótono en milisegundos. */
+expect fun nowMs(): Long
+
+expect fun loadPref(key: String): String?
+expect fun savePref(key: String, value: String)
+
+/** Prepara el audio. En la web debe llamarse desde un toque del usuario. */
+expect fun primeSound()
+expect fun beep(frequencyHz: Int, durationMs: Int)
+
+@Composable
+expect fun KeepScreenOn()
+
+@Composable
+expect fun OnBack(action: () -> Unit)
+
+/** Ajusta los iconos de las barras del sistema al fondo de la app. */
+@Composable
+expect fun SystemBarIcons(dark: Boolean)
