@@ -82,7 +82,7 @@ actual fun beep(frequencyHz: Int, durationMs: Int) = jsBeep(frequencyHz, duratio
 // Relativa a la página: también funciona dentro de una subcarpeta como /pruebaapp/.
 private const val RESOURCES = "./composeResources/com.example.programaprueba.resources/"
 
-actual suspend fun loadVoice(path: String) = jsLoadVoice(path, RESOURCES + path)
+actual suspend fun loadVoice(path: String) = jsLoadVoice(path, "$RESOURCES$path?v=$APP_VERSION")
 actual fun playVoice(path: String): Boolean = jsPlayVoice(path)
 
 @Composable

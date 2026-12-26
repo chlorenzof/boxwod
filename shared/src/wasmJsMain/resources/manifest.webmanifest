@@ -1,0 +1,17 @@
+{
+  "name": "WOD Timer",
+  "short_name": "WOD Timer",
+  "description": "Timer de CrossFit: Tabata, AMRAP, EMOM, For Time y mezclas",
+  "lang": "es",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#D4FF2A",
+  "theme_color": "#12160A",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
