@@ -2,6 +2,9 @@ package com.example.programaprueba
 
 import androidx.compose.runtime.Composable
 
+/** Dirección del APK, solo en la web; null dentro de la app Android. */
+expect val apkUrl: String?
+
 /** Reloj monótono en milisegundos. */
 expect fun nowMs(): Long
 

@@ -28,6 +28,7 @@ fun initPlatform(context: Context) {
 
 private val prefs by lazy { appContext.getSharedPreferences("timer", Context.MODE_PRIVATE) }
 
+actual val apkUrl: String? = null
 actual fun nowMs(): Long = SystemClock.elapsedRealtime()
 actual fun loadPref(key: String): String? = prefs.getString(key, null)
 actual fun savePref(key: String, value: String) = prefs.edit { putString(key, value) }

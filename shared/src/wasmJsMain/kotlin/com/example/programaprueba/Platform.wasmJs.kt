@@ -73,6 +73,7 @@ private fun jsKeepAwake(on: Boolean): Unit = js(
     }"""
 )
 
+actual val apkUrl: String? = "wod-timer.apk?v=$APP_VERSION"
 actual fun nowMs(): Long = jsNow().toLong()
 actual fun loadPref(key: String): String? = jsLoad(key)
 actual fun savePref(key: String, value: String) = jsSave(key, value)

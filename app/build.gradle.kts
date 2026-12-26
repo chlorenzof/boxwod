@@ -13,12 +13,14 @@ android {
         applicationId = "com.example.programaprueba"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.6"
+        versionCode = 7 // Debe subir en cada APK publicado
+        versionName = "0.7"
     }
 
     buildTypes {
         release {
+            // Clave de pruebas de este PC: vale para repartir el APK, no para Google Play.
+            signingConfig = signingConfigs.getByName("debug")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

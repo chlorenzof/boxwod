@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,7 +41,7 @@ import com.example.programaprueba.resources.logo
 import org.jetbrains.compose.resources.painterResource
 
 /** Subir con cada avance: permite comprobar qué versión se está probando. */
-const val APP_VERSION = "0.6"
+const val APP_VERSION = "0.7"
 
 @Composable
 fun HomeScreen(
@@ -69,6 +70,19 @@ fun HomeScreen(
         }
         HomeRow("Mezcla", mixSummary, onMix)
         Divider()
+        apkUrl?.let { url ->
+            val uriHandler = LocalUriHandler.current
+            Label(
+                "Descargar para Android (APK)",
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button) { uriHandler.openUri(url) }
+                    .padding(vertical = 16.dp),
+                size = 22.sp,
+                bold = true,
+            )
+            Divider()
+        }
         Label("Versión $APP_VERSION", Modifier.padding(top = 14.dp), size = 16.sp, color = LocalTones.current.muted)
     }
 }
