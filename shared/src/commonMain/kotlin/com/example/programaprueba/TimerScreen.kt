@@ -15,8 +15,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,12 +28,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -103,103 +106,141 @@ fun TimerScreen(session: Session, palette: Palette, onRepeat: () -> Unit, onExit
 
 @Composable
 private fun Running(session: Session, running: Boolean, onToggle: () -> Unit, onNext: () -> Unit, onExit: () -> Unit) {
-    val controls: @Composable () -> Unit = {
-        if (session.current.mode == Mode.ForTime) {
-            PrimaryButton("Terminé", Modifier.widthIn(max = 360.dp), onClick = onNext)
-            Spacer(Modifier.height(18.dp))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically) {
-            GlyphButton(Glyph.Close, "Salir", size = 60.dp, outlined = true, onClick = onExit)
-            GlyphButton(
-                if (running) Glyph.Pause else Glyph.Play,
-                if (running) "Pausar" else "Continuar",
-                size = 92.dp,
-                filled = true,
-                onClick = onToggle,
-            )
-            GlyphButton(Glyph.Skip, "Saltar al siguiente", size = 60.dp, outlined = true, onClick = onNext)
-        }
+    val forTime = session.current.mode == Mode.ForTime
+    val exit: @Composable () -> Unit = { GlyphButton(Glyph.Close, "Salir", size = 52.dp, outlined = true, onClick = onExit) }
+    val toggle: @Composable () -> Unit = {
+        GlyphButton(
+            if (running) Glyph.Pause else Glyph.Play,
+            if (running) "Pausar" else "Continuar",
+            size = 68.dp,
+            filled = true,
+            onClick = onToggle,
+        )
     }
-    BoxWithConstraints(Modifier.fillMaxSize().padding(20.dp)) {
+    val skip: @Composable () -> Unit = {
+        GlyphButton(Glyph.Skip, "Saltar al siguiente", size = 52.dp, outlined = true, onClick = onNext)
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize().padding(12.dp)) {
+        val textSize = (minOf(maxWidth, maxHeight).value * 0.085f).coerceIn(26f, 60f).sp
         if (maxWidth > maxHeight) {
-            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                Dial(session, Modifier.weight(1.1f).fillMaxHeight())
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Heading(session, running)
-                    Spacer(Modifier.height(20.dp))
-                    controls()
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    Status(session, running, textSize)
+                    BigTime(session, Modifier.weight(1f).fillMaxWidth().padding(top = 14.dp))
+                }
+                Column(
+                    Modifier.width(if (forTime) 112.dp else 68.dp).fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    if (forTime) PrimaryButton("Terminé", onClick = onNext)
+                    skip()
+                    toggle()
+                    exit()
                 }
             }
         } else {
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Heading(session, running)
-                Dial(session, Modifier.weight(1f).fillMaxWidth().padding(vertical = 16.dp))
-                controls()
-                Spacer(Modifier.height(12.dp))
+                Status(session, running, textSize)
+                BigTime(session, Modifier.weight(1f).fillMaxWidth().padding(vertical = 14.dp))
+                if (forTime) {
+                    PrimaryButton("Terminé", onClick = onNext)
+                    Spacer(Modifier.height(12.dp))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically) {
+                    exit()
+                    toggle()
+                    skip()
+                }
             }
         }
     }
 }
 
+/** Fase, ronda, qué sigue y barra de progreso, en el mínimo espacio. */
 @Composable
-private fun Heading(session: Session, running: Boolean) {
-    val s = session.current
-    val blocks = session.workout.blocks
-    val name = (s.mode ?: blocks[s.block].mode).title
-    val position = if (blocks.size > 1) "$name · bloque ${s.block + 1} de ${blocks.size}" else name
-    val title = when {
-        !running -> "En pausa"
-        s.phase == Phase.Work && s.mode != Mode.Tabata -> s.mode!!.title
-        else -> s.phase.label
-    }
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Label(position, size = 21.sp, color = LocalTones.current.muted, align = TextAlign.Center)
-        Label(title, size = 56.sp, bold = true, align = TextAlign.Center, maxLines = 1)
-    }
-}
-
-@Composable
-private fun Dial(session: Session, modifier: Modifier) {
+private fun Status(session: Session, running: Boolean, textSize: TextUnit) {
     val tones = LocalTones.current
     val s = session.current
-    val duration = s.durationMs
-    val countUp = s.mode == Mode.ForTime
-    val seconds = if (countUp || duration == null) session.elapsedMs / 1000 else (duration - session.elapsedMs + 999) / 1000
-    // Sin límite, el anillo da una vuelta por minuto.
-    val progress = if (duration == null) session.elapsedMs % 60_000 / 60_000f else session.elapsedMs / duration.toFloat()
-    val sweep = 360f * if (countUp) progress else 1f - progress
     val next = session.next
+    val duration = s.durationMs
+    val blocks = session.workout.blocks
+    val name = (s.mode ?: blocks[s.block].mode).title
+    val title = when {
+        !running -> "En pausa"
+        s.phase == Phase.Work && s.mode != Mode.Tabata -> name
+        else -> s.phase.label
+    }
+    val position = if (blocks.size > 1) "Bloque ${s.block + 1} de ${blocks.size}: $name" else name
+    val upcoming = when {
+        s.mode == Mode.ForTime && duration != null -> "Límite ${clock((duration / 1000).toInt())}"
+        next == null -> if (s.rounds > 1) "Última ronda" else ""
+        next.phase == Phase.Rest -> "Sigue: descanso ${clock((next.durationMs!! / 1000).toInt())}"
+        next.block != s.block || s.phase != Phase.Work -> "Sigue: ${next.mode!!.title}"
+        else -> ""
+    }
+    // Sin límite, la barra se llena una vez por minuto.
+    val progress = if (duration == null) session.elapsedMs % 60_000 / 60_000f else session.elapsedMs / duration.toFloat()
+    val filled = if (s.mode == Mode.ForTime) progress else 1f - progress
 
-    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        val side = minOf(maxWidth, maxHeight, 620.dp)
-        val text = clock(seconds.toInt())
-        Canvas(Modifier.size(side)) {
-            val stroke = size.width * 0.045f
-            val inset = Offset(stroke / 2, stroke / 2)
-            val arc = Size(size.width - stroke, size.height - stroke)
-            drawArc(tones.line, 0f, 360f, false, inset, arc, style = Stroke(stroke))
-            drawArc(tones.accent, -90f, sweep, false, inset, arc, style = Stroke(stroke, cap = StrokeCap.Round))
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            val small = with(LocalDensity.current) { (side * 0.07f).toSp() }
-            val big = with(LocalDensity.current) { (side * if (text.length > 5) 0.25f else 0.36f).toSp() }
-            Label(if (s.rounds > 1) "Ronda ${s.round} de ${s.rounds}" else " ", size = small, bold = true)
-            Label(text, size = big, bold = true, maxLines = 1)
-            Label(
-                when {
-                    countUp && duration != null -> "Límite ${clock((duration / 1000).toInt())}"
-                    next == null -> if (s.rounds > 1) "Última ronda" else " "
-                    next.phase == Phase.Rest -> "Sigue: descanso ${clock((next.durationMs!! / 1000).toInt())}"
-                    next.block != s.block || s.phase != Phase.Work -> "Sigue: ${next.mode!!.title}"
-                    else -> " "
-                },
-                size = small,
-                color = tones.muted,
-            )
-        }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Label(title, Modifier.weight(1f), size = textSize, bold = true, maxLines = 1)
+        if (s.rounds > 1) Label("Ronda ${s.round} de ${s.rounds}", size = textSize, bold = true, maxLines = 1)
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Label(if (position == title) "" else position, Modifier.weight(1f), size = textSize * 0.62f, color = tones.muted, maxLines = 1)
+        Label(upcoming, size = textSize * 0.62f, color = tones.muted, maxLines = 1)
+    }
+    Spacer(Modifier.height(8.dp))
+    Box(Modifier.fillMaxWidth().height(10.dp).clip(CircleShape).background(tones.line)) {
+        Box(Modifier.fillMaxWidth(filled.coerceIn(0f, 1f)).fillMaxHeight().background(tones.accent))
     }
 }
 
+/** Alto de los dígitos de Barlow Condensed respecto al tamaño de letra. */
+private const val DIGIT_HEIGHT = 0.7f
+private const val LINE_GAP = 0.1f
+
+/** Tiempo al mayor tamaño que quepa, en una línea o con los segundos debajo. */
+@Composable
+private fun BigTime(session: Session, modifier: Modifier) {
+    val s = session.current
+    val duration = s.durationMs
+    val seconds = if (s.mode == Mode.ForTime || duration == null) session.elapsedMs / 1000
+    else (duration - session.elapsedMs + 999) / 1000
+    val full = clock(seconds.toInt())
+    val text = if (seconds < 60) "$seconds" else full
+
+    val measurer = rememberTextMeasurer()
+    val style = TabularDigits.copy(
+        fontFamily = LocalFont.current,
+        fontWeight = FontWeight.SemiBold,
+        color = LocalTones.current.ink,
+    )
+    Canvas(modifier.semantics { contentDescription = full }) {
+        val reference = 100f
+        fun measure(line: String, px: Float) = measurer.measure(line, style.copy(fontSize = px.toSp()), maxLines = 1, softWrap = false)
+        fun fit(lines: List<String>): Float {
+            // Se mide con ceros y al menos dos cifras para que el tamaño no salte al contar.
+            val widest = lines.maxOf { line ->
+                measure(line.replace(Regex("\\d"), "0").padStart(2, '0'), reference).size.width
+            }
+            val heightEm = lines.size * DIGIT_HEIGHT + (lines.size - 1) * LINE_GAP
+            return minOf(size.width / widest * reference, size.height / heightEm)
+        }
+        val options = listOf(listOf(text), listOf(text.substringBeforeLast(':'), text.substringAfterLast(':')))
+            .take(if (':' in text) 2 else 1)
+        val lines = options.maxBy(::fit)
+        val px = fit(lines)
+        val height = px * (lines.size * DIGIT_HEIGHT + (lines.size - 1) * LINE_GAP)
+        lines.forEachIndexed { i, line ->
+            val layout = measure(line, px)
+            val baseline = (size.height - height) / 2 + px * (DIGIT_HEIGHT * (i + 1) + LINE_GAP * i)
+            drawText(layout, topLeft = Offset((size.width - layout.size.width) / 2, baseline - layout.firstBaseline))
+        }
+    }
+}
 @Composable
 private fun Finished(session: Session, onRepeat: () -> Unit, onExit: () -> Unit) {
     val tones = LocalTones.current
