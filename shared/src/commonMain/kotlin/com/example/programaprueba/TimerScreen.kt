@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,17 +40,28 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
-private fun play(cue: Cue) = when (cue) {
+/** Cada aviso tiene su patrón para reconocerlo sin mirar la pantalla. */
+private suspend fun play(cue: Cue) = when (cue) {
+    Cue.Left30 -> beep(880, 400)
+    Cue.Left10 -> notes(880, 880)
+    Cue.Half -> notes(784, 988, 1319)
     Cue.Count -> beep(660, 140)
     Cue.Work -> beep(1175, 550)
     Cue.Rest -> beep(440, 550)
     Cue.Finish -> beep(1175, 1300)
 }
 
+private suspend fun notes(vararg frequencies: Int) = frequencies.forEachIndexed { i, frequency ->
+    if (i > 0) delay(210)
+    beep(frequency, 160)
+}
+
 @Composable
 fun TimerScreen(session: Session, palette: Palette, onRepeat: () -> Unit, onExit: () -> Unit) {
     var running by remember(session) { mutableStateOf(true) }
+    val sounds = rememberCoroutineScope()
     var confirmExit by remember(session) { mutableStateOf(false) }
 
     LaunchedEffect(session, running) {
@@ -57,8 +69,8 @@ fun TimerScreen(session: Session, palette: Palette, onRepeat: () -> Unit, onExit
         while (running && !session.finished) {
             delay(30)
             val now = nowMs()
-            // Si la app estuvo en segundo plano puede haber varios avisos: suena solo el último.
-            session.tick(now - last).lastOrNull()?.let(::play)
+            // Si la app estuvo en segundo plano puede haber varios avisos: suena solo uno.
+            session.tick(now - last).toPlay()?.let { sounds.launch { play(it) } }
             last = now
         }
     }
@@ -84,7 +96,7 @@ fun TimerScreen(session: Session, palette: Palette, onRepeat: () -> Unit, onExit
                     session = session,
                     running = running,
                     onToggle = { primeSound(); running = !running },
-                    onNext = { play(session.advance()) },
+                    onNext = { session.advance().let { sounds.launch { play(it) } } },
                     onExit = exit,
                 )
             }

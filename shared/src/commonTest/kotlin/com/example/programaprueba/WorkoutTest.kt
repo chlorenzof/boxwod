@@ -40,8 +40,36 @@ class WorkoutTest {
     fun countdownCuesSoundOnceEach() {
         val s = Session(Workout(listOf(Block(Mode.Amrap, 10)), prepSec = 0))
         val cues = buildList { repeat(400) { addAll(s.tick(33)) } }
-        assertEquals(listOf(Cue.Count, Cue.Count, Cue.Count, Cue.Finish), cues)
+        assertEquals(listOf(Cue.Half, Cue.Count, Cue.Count, Cue.Count, Cue.Finish), cues)
         assertTrue(s.finished)
+    }
+
+    private fun cueTimes(workout: Workout): List<Pair<Int, Cue>> {
+        val s = Session(workout)
+        return buildList {
+            for (t in 1..workout.totalSec!! + workout.prepSec) s.tick(1000).toPlay()?.let { add(t to it) }
+        }
+    }
+
+    @Test
+    fun warnsAtHalfThirtyAndTenSecondsLeft() {
+        val cues = cueTimes(Workout(listOf(Block(Mode.Amrap, 120)), prepSec = 10)).filter { it.second != Cue.Count }
+        assertEquals(
+            listOf(10 to Cue.Work, 70 to Cue.Half, 100 to Cue.Left30, 120 to Cue.Left10, 130 to Cue.Finish),
+            cues,
+        )
+    }
+
+    @Test
+    fun halfSoundsOnceEvenWhenItMatchesARoundChange() {
+        val cues = cueTimes(Workout(listOf(Block(Mode.Emom, 60, rounds = 10)), prepSec = 0))
+        assertEquals(listOf(300 to Cue.Half), cues.filter { it.second == Cue.Half })
+    }
+
+    @Test
+    fun uncappedWorkoutHasNoTimeWarnings() {
+        val s = Session(Workout(listOf(Block(Mode.ForTime, 0)), prepSec = 0))
+        assertEquals(emptyList(), s.tick(4_000_000))
     }
 
     @Test

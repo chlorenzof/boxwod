@@ -77,11 +77,21 @@ fun Workout.segments(): List<Segment> = buildList {
     }
 }
 
-enum class Cue { Count, Work, Rest, Finish }
+enum class Cue { Left30, Left10, Count, Half, Work, Rest, Finish }
+
+/** El aviso que debe sonar cuando coinciden varios. */
+fun List<Cue>.toPlay(): Cue? = find { it == Cue.Finish } ?: find { it == Cue.Half } ?: lastOrNull()
 
 /** Avanza por los segmentos según el tiempo real transcurrido; no depende de la interfaz. */
 class Session(val workout: Workout) {
     val segments = workout.segments()
+
+    /** Momento previsto en que empieza cada segmento, sin contar la preparación. */
+    private val startsMs = segments.runningFold(0L) { sum, s ->
+        sum + if (s.phase == Phase.Prep) 0L else s.durationMs ?: 0L
+    }
+    /** Mitad del entrenamiento, o null si algún bloque no tiene límite. */
+    private val halfMs = workout.totalSec?.let { it * 500L }
 
     var index by mutableIntStateOf(0)
         private set
@@ -105,12 +115,19 @@ class Session(val workout: Workout) {
         while (left > 0 && !finished) {
             val before = current.durationMs?.minus(elapsedMs)
             val step = if (before == null) left else minOf(left, before)
+            val position = startsMs[index] + elapsedMs
             elapsedMs += step
+            if (halfMs != null && current.phase != Phase.Prep && position < halfMs && position + step >= halfMs) {
+                cues += Cue.Half
+            }
             if (current.phase != Phase.Prep) trainedMs += step
             left -= step
             if (before != null) {
                 val after = before - step
-                for (s in 3 downTo 1) if (before > s * 1000L && after <= s * 1000L) cues += Cue.Count
+                fun reaches(sec: Int) = before > sec * 1000L && after <= sec * 1000L
+                if (reaches(30)) cues += Cue.Left30
+                if (reaches(10)) cues += Cue.Left10
+                for (s in 3 downTo 1) if (reaches(s)) cues += Cue.Count
                 if (after == 0L) cues += advance()
             }
         }
