@@ -1,0 +1,6 @@
+Las frases de shared/src/commonMain/composeResources/files (voz_*.wav) se generaron con Piper
+y la voz es_AR-daniela-high, entrenada por larcanio: https://huggingface.co/larcanio/piper-voices
+
+Datos de voz: OpenSLR 61, https://www.openslr.org/61/
+Licencia: Creative Commons Attribution-ShareAlike 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Cambios: audio sintetizado, recortado, con tono y volumen ajustados.

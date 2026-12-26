@@ -42,11 +42,16 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Cada aviso tiene su patrón para reconocerlo sin mirar la pantalla. */
+private const val VOICE_30 = "files/voz_30.wav"
+private const val VOICE_10 = "files/voz_10.wav"
+private const val VOICE_HALF = "files/voz_mitad.wav"
+val VOICES = listOf(VOICE_30, VOICE_10, VOICE_HALF)
+
+/** Los avisos de tiempo son hablados; si la voz no ha cargado, suena un pitido. */
 private suspend fun play(cue: Cue) = when (cue) {
-    Cue.Left30 -> beep(880, 400)
-    Cue.Left10 -> notes(880, 880)
-    Cue.Half -> notes(784, 988, 1319)
+    Cue.Left30 -> if (playVoice(VOICE_30)) Unit else beep(880, 400)
+    Cue.Left10 -> if (playVoice(VOICE_10)) Unit else notes(880, 880)
+    Cue.Half -> if (playVoice(VOICE_HALF)) Unit else notes(784, 988, 1319)
     Cue.Count -> beep(660, 140)
     Cue.Work -> beep(1175, 550)
     Cue.Rest -> beep(440, 550)

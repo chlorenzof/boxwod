@@ -30,6 +30,31 @@ private fun jsBeep(frequency: Int, ms: Int): Unit = js(
     }"""
 )
 
+private fun jsLoadVoice(path: String, url: String): Unit = js(
+    """{
+        const voices = window.timerVoices || (window.timerVoices = {});
+        if (voices[path]) return;
+        fetch(url)
+            .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+            .then(data => new OfflineAudioContext(1, 1, 44100).decodeAudioData(data))
+            .then(buffer => { voices[path] = buffer; })
+            .catch(e => console.error('No se pudo cargar la voz', path, e));
+    }"""
+)
+
+private fun jsPlayVoice(path: String): Boolean = js(
+    """{
+        const ctx = window.timerAudio, buffer = window.timerVoices && window.timerVoices[path];
+        if (!ctx || !buffer) return false;
+        if (ctx.state !== 'running') ctx.resume().catch(() => {});
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(ctx.destination);
+        source.start();
+        return true;
+    }"""
+)
+
 private fun jsKeepAwake(on: Boolean): Unit = js(
     """{
         window.timerAwake = on;
@@ -53,6 +78,12 @@ actual fun loadPref(key: String): String? = jsLoad(key)
 actual fun savePref(key: String, value: String) = jsSave(key, value)
 actual fun primeSound() = jsPrime()
 actual fun beep(frequencyHz: Int, durationMs: Int) = jsBeep(frequencyHz, durationMs)
+
+// Relativa a la página: también funciona dentro de una subcarpeta como /pruebaapp/.
+private const val RESOURCES = "./composeResources/com.example.programaprueba.resources/"
+
+actual suspend fun loadVoice(path: String) = jsLoadVoice(path, RESOURCES + path)
+actual fun playVoice(path: String): Boolean = jsPlayVoice(path)
 
 @Composable
 actual fun KeepScreenOn() {

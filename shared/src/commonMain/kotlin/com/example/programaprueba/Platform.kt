@@ -12,6 +12,12 @@ expect fun savePref(key: String, value: String)
 expect fun primeSound()
 expect fun beep(frequencyHz: Int, durationMs: Int)
 
+/** Carga una frase grabada (WAV mono de 16 bits) de composeResources. */
+expect suspend fun loadVoice(path: String)
+
+/** Reproduce una frase; devuelve false si aún no está cargada. */
+expect fun playVoice(path: String): Boolean
+
 @Composable
 expect fun KeepScreenOn()
 

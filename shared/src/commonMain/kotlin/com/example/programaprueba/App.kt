@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +39,7 @@ fun App() {
     var mix by remember {
         mutableStateOf(Workout(listOf(Block(Mode.Emom, 60, rounds = 5), Block(Mode.Amrap, 6 * 60))))
     }
+    LaunchedEffect(Unit) { VOICES.forEach { loadVoice(it) } }
     fun start(workout: Workout, from: Screen) {
         primeSound()
         screen = Screen.Timer(Session(workout), from)

@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** Subir con cada avance: permite comprobar qué versión se está probando. */
-const val APP_VERSION = "0.4"
+const val APP_VERSION = "0.5"
 
 @Composable
 fun HomeScreen(
