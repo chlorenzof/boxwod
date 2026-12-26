@@ -13,8 +13,8 @@ android {
         applicationId = "com.example.programaprueba"
         minSdk = 24
         targetSdk = 37
-        versionCode = 7 // Debe subir en cada APK publicado
-        versionName = "0.7"
+        versionCode = 8 // Debe subir en cada APK publicado
+        versionName = "0.8"
     }
 
     buildTypes {

@@ -41,7 +41,7 @@ import com.example.programaprueba.resources.logo
 import org.jetbrains.compose.resources.painterResource
 
 /** Subir con cada avance: permite comprobar qué versión se está probando. */
-const val APP_VERSION = "0.7"
+const val APP_VERSION = "0.8"
 
 @Composable
 fun HomeScreen(
