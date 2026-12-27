@@ -4,12 +4,13 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.compose.multiplatform)
 }
 
 kotlin {
     android {
-        namespace = "com.example.programaprueba.shared"
+        namespace = "io.github.chlorenzof.boxwod.shared"
         compileSdk = 37
         minSdk = 24
         androidResources { enable = true }
@@ -33,6 +34,7 @@ kotlin {
             implementation(libs.compose.ui)
             implementation(libs.compose.material3)
             implementation(libs.compose.resources)
+            implementation(libs.kotlinx.serialization.json)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
@@ -45,5 +47,5 @@ kotlin {
 }
 
 compose.resources {
-    packageOfResClass = "com.example.programaprueba.resources"
+    packageOfResClass = "io.github.chlorenzof.boxwod.resources"
 }

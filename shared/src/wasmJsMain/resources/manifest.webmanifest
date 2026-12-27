@@ -1,6 +1,6 @@
 {
-  "name": "WOD Timer",
-  "short_name": "WOD Timer",
+  "name": "BoxWOD",
+  "short_name": "BoxWOD",
   "description": "Timer de CrossFit: Tabata, AMRAP, EMOM, For Time y mezclas",
   "lang": "es",
   "id": "./",

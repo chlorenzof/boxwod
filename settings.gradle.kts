@@ -38,6 +38,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "programaprueba"
+rootProject.name = "boxwod"
 include(":app")
 include(":shared")

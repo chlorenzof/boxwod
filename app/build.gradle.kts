@@ -4,17 +4,17 @@ plugins {
 }
 
 android {
-    namespace = "com.example.programaprueba"
+    namespace = "io.github.chlorenzof.boxwod"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.programaprueba"
+        applicationId = "io.github.chlorenzof.boxwod"
         minSdk = 24
         targetSdk = 37
-        versionCode = 8 // Debe subir en cada APK publicado
-        versionName = "0.8"
+        versionCode = 9 // Debe subir en cada APK publicado
+        versionName = "0.9"
     }
 
     buildTypes {
